@@ -26,9 +26,9 @@ OAuthRouter.get("/me", requireAuthMiddleware, async (req, res) => {
   res.status(200).json({ user });
 });
 
-OAuthRouter.post('/auth/logout', (req, res) => {
-  res.clearCookie('token');
-  res.json({ message: 'Logged out successfully' });
+OAuthRouter.post("/logout", (req, res) => {
+  res.clearCookie("token");
+  res.json({ message: "Logged out successfully" });
 });
 
 module.exports = OAuthRouter;

@@ -66,10 +66,7 @@ describe("UserController.createUser", () => {
     await createUser(req, res);
 
     expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({
-      error: "Failed to create user",
-      details: "db down",
-    });
+    expect(res.json).toHaveBeenCalledWith({ error: "Failed to create user: db down" });
     expect(consoleErrorSpy).toHaveBeenCalledWith("Error creating user:", expect.any(Error));
   });
 });
@@ -105,10 +102,7 @@ describe("UserController.getUsers", () => {
     await getUsers(req, res);
 
     expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({
-      error: "Failed to get users",
-      details: "db down",
-    });
+    expect(res.json).toHaveBeenCalledWith({ error: "Failed to get users: db down" });
     expect(consoleErrorSpy).toHaveBeenCalledWith("Error getting users:", expect.any(Error));
   });
 });
@@ -145,10 +139,7 @@ describe("UserController.getSpecificUser", () => {
     await getSpecificUser(req, res);
 
     expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({
-      error: "Failed to get user",
-      details: "db down",
-    });
+    expect(res.json).toHaveBeenCalledWith({ error: "Failed to get user: db down" });
     expect(consoleErrorSpy).toHaveBeenCalledWith("Error getting specific user:", expect.any(Error));
   });
 });
@@ -185,10 +176,7 @@ describe("UserController.destroyUser", () => {
     await destroyUser(req, res);
 
     expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({
-      error: "Failed to delete user",
-      details: "db down",
-    });
+    expect(res.json).toHaveBeenCalledWith({ error: "Failed to delete user: db down" });
     expect(consoleErrorSpy).toHaveBeenCalledWith("Error deleting user:", expect.any(Error));
   });
 });
@@ -229,9 +217,12 @@ describe("UserController.getLoggedInUser", () => {
     expect(result).toBeUndefined();
     expect(res.status).toHaveBeenCalledWith(500);
     expect(res.json).toHaveBeenCalledWith(
-      expect.objectContaining({ error: "Failed to get user" }),
+      expect.objectContaining({ error: expect.stringContaining("Failed to get user:") }),
     );
     expect(getUserByGoogleUserId).not.toHaveBeenCalled();
-    expect(consoleErrorSpy).toHaveBeenCalledWith("Error getting logged-in user:", expect.any(Error));
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      "Error getting logged-in user:",
+      expect.any(Error),
+    );
   });
 });

@@ -77,9 +77,7 @@ describe("OAuthRouter integration", () => {
     });
 
     it("OAuthRouter GET /auth/me: returns 401 when the auth cookie contains an invalid token", async () => {
-      const response = await request(app)
-        .get("/auth/me")
-        .set("Cookie", ["token=not-a-real-token"]);
+      const response = await request(app).get("/auth/me").set("Cookie", ["token=not-a-real-token"]);
 
       expect(response.status).toBe(401);
       expect(response.body).toEqual({ valid: false, error: "Invalid token" });
@@ -127,9 +125,9 @@ describe("OAuthRouter integration", () => {
     });
   });
 
-  describe("POST /auth/auth/logout", () => {
-    it("OAuthRouter POST /auth/auth/logout: clears the token cookie and returns a success message", async () => {
-      const response = await request(app).post("/auth/auth/logout");
+  describe("POST /auth/logout", () => {
+    it("OAuthRouter POST /auth/logout: clears the token cookie and returns a success message", async () => {
+      const response = await request(app).post("/auth/logout");
 
       expect(response.status).toBe(200);
       expect(response.body).toEqual({ message: "Logged out successfully" });

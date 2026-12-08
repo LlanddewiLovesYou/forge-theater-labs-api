@@ -1,8 +1,4 @@
-const {
-  getAllUsers,
-  deleteUserByUsername,
-  createNewUser,
-} = require("../services/UserService");
+const { getAllUsers, deleteUserByUsername, createNewUser } = require("../services/UserService");
 const JWT = require("jsonwebtoken");
 require("dotenv").config();
 
@@ -20,9 +16,7 @@ const createUser = async (req, res) => {
     res.send(newUser);
   } catch (e) {
     console.error("Error creating user:", e);
-    res
-      .status(500)
-      .json({ error: "Failed to create user", details: e.message });
+    res.status(500).json({ error: `Failed to create user: ${e.message}` });
   }
 };
 
@@ -32,7 +26,7 @@ const getUsers = async (req, res, next) => {
     res.send(users);
   } catch (e) {
     console.error("Error getting users:", e);
-    res.status(500).json({ error: "Failed to get users", details: e.message });
+    res.status(500).json({ error: `Failed to get users: ${e.message}` });
   }
 };
 
@@ -43,9 +37,9 @@ const getLoggedInUser = async (req, res, next) => {
     return user;
   } catch (e) {
     console.error("Error getting logged-in user:", e);
-    res.status(500).json({ error: "Failed to get user", details: e.message });
+    res.status(500).json({ error: `Failed to get user: ${e.message}` });
   }
-}
+};
 
 const getSpecificUser = async (req, res, next) => {
   try {
@@ -54,7 +48,7 @@ const getSpecificUser = async (req, res, next) => {
     res.send(user);
   } catch (e) {
     console.error("Error getting specific user:", e);
-    res.status(500).json({ error: "Failed to get user", details: e.message });
+    res.status(500).json({ error: `Failed to get user: ${e.message}` });
   }
 };
 
@@ -65,9 +59,7 @@ const destroyUser = async (req, res, next) => {
     res.send(user);
   } catch (e) {
     console.error("Error deleting user:", e);
-    res
-      .status(500)
-      .json({ error: "Failed to delete user", details: e.message });
+    res.status(500).json({ error: `Failed to delete user: ${e.message}` });
   }
 };
 

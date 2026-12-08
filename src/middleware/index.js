@@ -2,6 +2,7 @@ const JWT = require("jsonwebtoken");
 
 const requireAuthMiddleware = async (req, res, next) => {
   const token = req.cookies.token;
+
   if (!token) {
     return res.status(401).json({ error: "No token provided" });
   }
@@ -17,4 +18,4 @@ const requireAuthMiddleware = async (req, res, next) => {
 
 module.exports = {
   requireAuthMiddleware,
-}
+};
