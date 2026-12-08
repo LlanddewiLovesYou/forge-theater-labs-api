@@ -9,21 +9,26 @@
     "docker": "docker compose up --build",
     "test": "jest",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "delete:bios": "docker compose exec api node scripts/reset-bios.js"
   },
   "author": "Ian Del Duca",
   "license": "ISC",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1179.0",
+    "@aws-sdk/s3-request-presigner": "^3.1179.0",
     "bcrypt": "^5.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "dotenv": "^8.2.0",
+    "dotenv-expand": "^1000.0.0",
     "express": "^4.17.1",
     "google-auth-library": "^10.9.1",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^8.5.1",
     "jwt-decode": "^3.1.2",
     "mongoose": "^9.4.1",
+    "multer": "^2.5.0",
     "nodemon": "^2.0.6",
     "prettier": "^3.9.10",
     "uuid": "^14.0.0"

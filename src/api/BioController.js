@@ -8,12 +8,13 @@ const {
 const createBio = async (req, res) => {
   try {
     const userData = req.body;
-    const newBio = await insertBio(userData);
+    const imageFile = req.file;
+    const newBio = await insertBio(userData, imageFile);
 
     return newBio;
   } catch (error) {
     console.error("Error creating bio:", error);
-    res.status(500).json({ error: "Internal server error" });
+    res.status(500).json({ error: `Internal server error: ${error.message}` });
   }
 };
 
@@ -31,8 +32,9 @@ const getAllBios = async (req, res) => {
 const updateBio = async (req, res) => {
   const bioId = req.params.id;
   const updates = req.body;
+  const imageFile = req.file;
 
-  const updatedBio = await updateBioById(bioId, updates);
+  const updatedBio = await updateBioById(bioId, updates, imageFile);
   return updatedBio;
 };
 

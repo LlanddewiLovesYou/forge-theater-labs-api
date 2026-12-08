@@ -49,7 +49,7 @@ describe("BioController.createBio", () => {
 
     expect(result).toBeUndefined();
     expect(res.status).toHaveBeenCalledWith(500);
-    expect(res.json).toHaveBeenCalledWith({ error: "Internal server error" });
+    expect(res.json).toHaveBeenCalledWith({ error: "Internal server error: db down" });
     expect(consoleErrorSpy).toHaveBeenCalledWith("Error creating bio:", expect.any(Error));
   });
 });

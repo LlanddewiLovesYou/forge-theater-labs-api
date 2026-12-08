@@ -14,6 +14,22 @@ const bioSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    imageUrl: {
+      type: String,
+      required: true,
+    },
+    imageKey: {
+      type: String,
+      required: false,
+    },
+    category: {
+      type: ["creative", "cast", "guest-artist", "guest"],
+      required: true,
+    },
+    role: {
+      type: String,
+      required: true,
+    },
   },
   { timestamps: true },
 );

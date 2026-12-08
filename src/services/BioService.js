@@ -1,26 +1,51 @@
 const Bio = require("../models/bio");
+const { uploadFileToS3, deleteFileFromS3, withSignedImageUrl } = require("../util/s3");
 
-const insertBio = async (userData) => {
-  const newBio = await Bio.create(userData);
+const HEADSHOT_PLACEHOLDER_URL =
+  "https://forge-theater-labs-dev.s3.us-east-2.amazonaws.com/bio-headshots/profile-icon-design-free-vector.jpg";
 
-  return newBio._doc;
+const insertBio = async (userData, imageFile) => {
+  let newBio;
+
+  if (imageFile) {
+    const { imageUrl, imageKey } = await uploadFileToS3(
+      imageFile.buffer,
+      imageFile.mimetype,
+      "/bio-headshots",
+    );
+
+    newBio = await Bio.create({ ...userData, imageUrl, imageKey });
+  } else {
+    newBio = await Bio.create({ ...userData, imageUrl: HEADSHOT_PLACEHOLDER_URL });
+  }
+
+  const newBioWithSignedUrl = await withSignedImageUrl(newBio._doc);
+
+  return newBioWithSignedUrl;
 };
 
 const getBiosBySeason = async (seasonParam) => {
   const allBios = await Bio.find();
 
+  const allBiosWithSignedImageUrl = await withSignedImageUrl(allBios);
+  // console.log({ allBiosWithSignedImageUrl });
+
   if (seasonParam) {
-    return allBios.filter((bio) => bio.season === seasonParam);
+    return allBiosWithSignedImageUrl.filter((bio) => bio.season === seasonParam);
   }
 
-  const latestSeason = allBios.map((bio) => bio.season).sort((a, b) => b - a)[0];
+  const latestSeason = allBiosWithSignedImageUrl.map((bio) => bio.season).sort((a, b) => b - a)[0];
+
+  console.log({ latestSeason });
 
   const bios = {};
 
   let currentSeason = 0;
 
   while (currentSeason <= latestSeason) {
-    const currentSeasonBios = allBios.filter((bio) => bio.season === currentSeason.toString());
+    const currentSeasonBios = allBiosWithSignedImageUrl.filter(
+      (bio) => bio.season === currentSeason.toString(),
+    );
     bios[currentSeason] = currentSeasonBios;
     currentSeason++;
   }
@@ -28,18 +53,46 @@ const getBiosBySeason = async (seasonParam) => {
   return bios;
 };
 
-const updateBioById = async (bioId, updates) => {
+const updateBioById = async (bioId, updates, imageFile) => {
+  const finalUpdates = { ...updates };
+
+  if (imageFile) {
+    const existingBio = await Bio.findById(bioId);
+    const uploadResult = await uploadFileToS3(imageFile.buffer, imageFile.mimetype, "/bio-headshots");
+
+    finalUpdates.imageUrl = uploadResult.imageUrl;
+    finalUpdates.imageKey = uploadResult.imageKey;
+
+    if (existingBio?.imageKey) {
+      try {
+        await deleteFileFromS3(existingBio.imageKey);
+      } catch (error) {
+        console.error("Failed to delete old bio image from S3:", error);
+      }
+    }
+  }
+
   const updatedBio = await Bio.findOneAndUpdate(
-    { _id: bioId }, // 1. Filter criteria
-    { $set: { ...updates } }, // 2. Update operations
-    { new: true }, // 3. Optional settings
+    { _id: bioId },
+    { $set: finalUpdates },
+    { new: true },
   );
 
   return updatedBio;
 };
 
 const deleteBioById = async (bioId) => {
-  const deletedBio = Bio.findOneAndDelete({ _id: bioId }, { new: true });
+  const existingBio = await Bio.findById(bioId);
+
+  if (existingBio?.imageKey) {
+    try {
+      await deleteFileFromS3(existingBio.imageKey);
+    } catch (error) {
+      console.error("Failed to delete bio image from S3:", error);
+    }
+  }
+
+  const deletedBio = await Bio.findOneAndDelete({ _id: bioId });
 
   return deletedBio;
 };
