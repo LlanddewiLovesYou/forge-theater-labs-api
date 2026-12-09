@@ -1,6 +1,6 @@
 const WhiteList = require("../models/whitelist");
 
-const getAllEntries = async (req, res) => {
+const getAllEntries = async () => {
   return await WhiteList.find();
 };
 
