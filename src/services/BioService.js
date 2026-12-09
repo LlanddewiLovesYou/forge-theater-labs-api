@@ -24,19 +24,20 @@ const insertBio = async (userData, imageFile) => {
   return newBioWithSignedUrl;
 };
 
+const showAllBios = async () => {
+  return await Bio.find();
+};
+
 const getBiosBySeason = async (seasonParam) => {
   const allBios = await Bio.find();
 
   const allBiosWithSignedImageUrl = await withSignedImageUrl(allBios);
-  // console.log({ allBiosWithSignedImageUrl });
 
   if (seasonParam) {
     return allBiosWithSignedImageUrl.filter((bio) => bio.season === seasonParam);
   }
 
   const latestSeason = allBiosWithSignedImageUrl.map((bio) => bio.season).sort((a, b) => b - a)[0];
-
-  console.log({ latestSeason });
 
   const bios = {};
 
@@ -58,7 +59,11 @@ const updateBioById = async (bioId, updates, imageFile) => {
 
   if (imageFile) {
     const existingBio = await Bio.findById(bioId);
-    const uploadResult = await uploadFileToS3(imageFile.buffer, imageFile.mimetype, "/bio-headshots");
+    const uploadResult = await uploadFileToS3(
+      imageFile.buffer,
+      imageFile.mimetype,
+      "/bio-headshots",
+    );
 
     finalUpdates.imageUrl = uploadResult.imageUrl;
     finalUpdates.imageKey = uploadResult.imageKey;
@@ -97,4 +102,4 @@ const deleteBioById = async (bioId) => {
   return deletedBio;
 };
 
-module.exports = { insertBio, getBiosBySeason, updateBioById, deleteBioById };
+module.exports = { insertBio, getBiosBySeason, updateBioById, deleteBioById, showAllBios };

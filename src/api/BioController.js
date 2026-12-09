@@ -3,6 +3,7 @@ const {
   getBiosBySeason,
   updateBioById,
   deleteBioById,
+  showAllBios,
 } = require("../services/BioService");
 
 const createBio = async (req, res) => {
