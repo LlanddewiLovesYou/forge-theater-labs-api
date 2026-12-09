@@ -12,9 +12,11 @@ const readWhitelist = async (req, res) => {
 const addEntryToWhitelist = async (req, res) => {
   try {
     const { name, email } = req.body;
+
     if (!name || !email) {
       return res.status(400).json({ error: "'name' and 'email' are required" });
     }
+
     const newWhitelistEntry = await WhiteListService.createEntry(name, email);
     return res.status(200).json(newWhitelistEntry);
   } catch (error) {
