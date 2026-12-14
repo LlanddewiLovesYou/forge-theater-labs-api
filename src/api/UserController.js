@@ -33,7 +33,9 @@ const getUsers = async (req, res, next) => {
 const getLoggedInUser = async (req, res, next) => {
   try {
     const sub = JWT.verify(req.cookies.token, process.env.JWT_SECRET).sub; // Assuming userId is set in the request by the authentication middleware
+    console.log({ sub });
     const user = await getUserByGoogleUserId(sub);
+    console.log({ user });
     return user;
   } catch (e) {
     console.error("Error getting logged-in user:", e);

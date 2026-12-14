@@ -1,7 +1,10 @@
 const JWT = require("jsonwebtoken");
+const whitelist = require("../models/whitelist");
 
 const requireAuthMiddleware = async (req, res, next) => {
   const token = req.cookies.token;
+
+  console.log({ token });
 
   if (!token) {
     return res.status(401).json({ error: "No token provided" });

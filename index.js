@@ -7,8 +7,6 @@ const dotenvExpand = require("dotenv-expand");
 
 dotenvExpand.expand(dotenv.config());
 
-// require("dotenv").config();
-
 const UserRouter = require("./src/routes/UserRouter");
 const OAuthRouter = require("./src/routes/OAuthRouter");
 const HealthRouter = require("./src/routes/HealthRouter");
@@ -17,10 +15,24 @@ const WhiteListRouter = require("./src/routes/WhiteListRouter");
 
 const app = express();
 const port = process.env.PORT || 5000;
+const allowedOrigins = (process.env.CORS_URLS || process.env.CORS_URL || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(
   cors({
-    origin: process.env.CORS_URL,
+    origin: (origin, callback) => {
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     credentials: true,
   }),
 );

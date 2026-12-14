@@ -7,6 +7,7 @@ require("dotenv").config();
 
 const loginWithGoogle = async (req, res) => {
   const { sub, email, name, picture, email_verified } = await getGooglePayload(req, res);
+  console.log({ sub, email, name, picture, email_verified });
   const entries = await getAllEntries();
   const whitelist = entries.map((entry) => entry.email);
 

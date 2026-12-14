@@ -2,6 +2,7 @@ const express = require("express");
 const { getLoggedInUser } = require("../api/UserController");
 const { requireAuthMiddleware } = require("../middleware");
 const { loginWithGoogle } = require("../api/OAuthController");
+const Whitelist = require("../models/whitelist");
 
 const OAuthRouter = express.Router();
 
@@ -23,7 +24,7 @@ OAuthRouter.get("/me", requireAuthMiddleware, async (req, res) => {
     return res.status(404).json({ error: "User not found" });
   }
 
-  res.status(200).json({ user });
+  return res.status(200).json({ user });
 });
 
 OAuthRouter.post("/logout", (req, res) => {
