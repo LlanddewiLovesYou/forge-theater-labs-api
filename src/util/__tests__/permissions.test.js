@@ -11,7 +11,7 @@ describe("permissions.checkPermissions", () => {
     const res = { sendStatus: jest.fn() };
     const next = jest.fn();
 
-    await checkPermissions("admin")({ user: { sub: "google-sub-123" } }, res, next);
+    await checkPermissions("admin")({ userId: "google-sub-123" }, res, next);
 
     expect(getUserByGoogleUserId).toHaveBeenCalledWith("google-sub-123");
     expect(next).toHaveBeenCalledTimes(1);
@@ -23,15 +23,24 @@ describe("permissions.checkPermissions", () => {
     const res = { sendStatus: jest.fn() };
     const next = jest.fn();
 
-    await checkPermissions("admin")({ user: { sub: "google-sub-123" } }, res, next);
+    await checkPermissions("admin")({ userId: "google-sub-123" }, res, next);
 
     expect(res.sendStatus).toHaveBeenCalledWith(403);
     expect(next).not.toHaveBeenCalled();
   });
 
-  // Known bug: requireAuthMiddleware sets req.userId, but checkPermissions reads req.user.sub.
-  // When this is fixed the test will start to fail: change it.failing to it.
-  it.failing("checkPermissions: lets an admin through after requireAuthMiddleware", async () => {
+  it("checkPermissions: responds 403 when the user no longer exists", async () => {
+    getUserByGoogleUserId.mockResolvedValue(undefined);
+    const res = { sendStatus: jest.fn() };
+    const next = jest.fn();
+
+    await checkPermissions("admin")({ userId: "google-sub-123" }, res, next);
+
+    expect(res.sendStatus).toHaveBeenCalledWith(403);
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it("checkPermissions: lets an admin through after requireAuthMiddleware", async () => {
     getUserByGoogleUserId.mockResolvedValue({ isAdmin: true });
     const token = JWT.sign({ sub: "google-sub-123" }, process.env.JWT_SECRET);
     const req = { cookies: { token } };

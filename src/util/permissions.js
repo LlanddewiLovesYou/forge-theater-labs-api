@@ -2,11 +2,9 @@ const { getUserByGoogleUserId } = require("../services/OAuthService");
 
 const checkPermissions = () => {
   return async (req, res, next) => {
-    const userData = req.user;
+    const user = await getUserByGoogleUserId(req.userId);
 
-    const { isAdmin } = await getUserByGoogleUserId(userData.sub);
-
-    if (isAdmin) {
+    if (user?.isAdmin) {
       next();
     } else {
       res.sendStatus(403);

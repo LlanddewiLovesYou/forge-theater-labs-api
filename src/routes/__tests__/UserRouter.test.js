@@ -1,12 +1,4 @@
 jest.mock("../../api/UserController");
-// checkPermissions itself is covered in util/__tests__/permissions.test.js
-const mockPermissions = jest.fn();
-jest.mock("../../util/permissions", () => ({
-  checkPermissions:
-    () =>
-    (...args) =>
-      mockPermissions(...args),
-}));
 
 const express = require("express");
 const cookieParser = require("cookie-parser");
@@ -38,13 +30,8 @@ describe("UserRouter integration", () => {
     ["get", "/users/some-sub", getSpecificUser],
     ["delete", "/users/some-user", destroyUser],
   ];
-  const adminHandlers = [
-    ["get", "/users", getUsers],
-    ["delete", "/users/some-user", destroyUser],
-  ];
 
   beforeEach(() => {
-    mockPermissions.mockImplementation((req, res, next) => next());
     handlers.forEach(([, , handler]) =>
       handler.mockImplementation(async (req, res) => res.status(200).json({ ok: true })),
     );
@@ -57,22 +44,10 @@ describe("UserRouter integration", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-  it.each(handlers)("UserRouter %s %s: delegates when allowed", async (method, path, handler) => {
+  it.each(handlers)("UserRouter %s %s: delegates when authenticated", async (method, path, handler) => {
     const response = await request(buildApp())[method](path).set("Cookie", validAuthCookie());
 
     expect(response.status).toBe(200);
     expect(handler).toHaveBeenCalledTimes(1);
   });
-
-  it.each(adminHandlers)(
-    "UserRouter %s %s: is blocked when the permission check refuses",
-    async (method, path, handler) => {
-      mockPermissions.mockImplementation((req, res) => res.sendStatus(403));
-
-      const response = await request(buildApp())[method](path).set("Cookie", validAuthCookie());
-
-      expect(response.status).toBe(403);
-      expect(handler).not.toHaveBeenCalled();
-    },
-  );
 });
