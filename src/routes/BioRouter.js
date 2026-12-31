@@ -1,12 +1,12 @@
 const express = require("express");
-const { createBio, getAllBios, updateBio, deleteBio } = require("../api/BioController");
+const { createBio, readAllBios, updateBio, deleteBio } = require("../api/BioController");
 const { requireAuthMiddleware } = require("../middleware/index");
 const { uploadSingleFile } = require("../middleware/upload");
 const BioRouter = express.Router();
 
 BioRouter.get("/", async (req, res) => {
   try {
-    const bios = await getAllBios(req, res);
+    const bios = await readAllBios(req, res);
     res.status(200).json(bios);
   } catch (error) {
     console.error("Error in BioRouter GET /:", error);

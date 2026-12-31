@@ -3,7 +3,7 @@ jest.mock("../../services/BioService");
 const { createBio, getAllBios, updateBio, deleteBio } = require("../BioController");
 const {
   insertBio,
-  getBiosBySeason,
+  getAllBios,
   updateBioById,
   deleteBioById,
 } = require("../../services/BioService");
@@ -69,19 +69,19 @@ describe("BioController.getAllBios", () => {
     const req = { body: { season: "2" } };
     const res = mockRes();
     const bios = [{ name: "Angie Nixon", season: "2" }];
-    getBiosBySeason.mockResolvedValue(bios);
+    getAllBios.mockResolvedValue(bios);
 
     const result = await getAllBios(req, res);
 
-    expect(getBiosBySeason).toHaveBeenCalledWith("2");
+    expect(getAllBios).toHaveBeenCalledWith("2");
     expect(result).toEqual(bios);
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 
-  it("getAllBios: logs and rethrows a wrapped error when getBiosBySeason throws", async () => {
+  it("getAllBios: logs and rethrows a wrapped error when getAllBios throws", async () => {
     const req = { body: {} };
     const res = mockRes();
-    getBiosBySeason.mockRejectedValue(new Error("db down"));
+    getAllBios.mockRejectedValue(new Error("db down"));
 
     await expect(getAllBios(req, res)).rejects.toThrow("Failed to get bios");
     expect(consoleErrorSpy).toHaveBeenCalledWith("Error getting all bios:", expect.any(Error));

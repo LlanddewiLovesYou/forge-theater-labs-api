@@ -28,7 +28,7 @@ const showAllBios = async () => {
   return await Bio.find();
 };
 
-const getBiosBySeason = async (seasonParam) => {
+const getAllBios = async (seasonParam) => {
   const allBios = await Bio.find();
 
   const allBiosWithSignedImageUrl = await withSignedImageUrl(allBios);
@@ -37,21 +37,7 @@ const getBiosBySeason = async (seasonParam) => {
     return allBiosWithSignedImageUrl.filter((bio) => bio.season === seasonParam);
   }
 
-  const latestSeason = allBiosWithSignedImageUrl.map((bio) => bio.season).sort((a, b) => b - a)[0];
-
-  const bios = {};
-
-  let currentSeason = 0;
-
-  while (currentSeason <= latestSeason) {
-    const currentSeasonBios = allBiosWithSignedImageUrl.filter(
-      (bio) => bio.season === currentSeason.toString(),
-    );
-    bios[currentSeason] = currentSeasonBios;
-    currentSeason++;
-  }
-
-  return bios;
+  return allBiosWithSignedImageUrl;
 };
 
 const updateBioById = async (bioId, updates, imageFile) => {
@@ -102,4 +88,4 @@ const deleteBioById = async (bioId) => {
   return deletedBio;
 };
 
-module.exports = { insertBio, getBiosBySeason, updateBioById, deleteBioById, showAllBios };
+module.exports = { insertBio, getAllBios, updateBioById, deleteBioById, showAllBios };

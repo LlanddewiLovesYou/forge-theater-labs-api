@@ -1,7 +1,7 @@
 jest.mock("../../models/bio");
 
 const Bio = require("../../models/bio");
-const { insertBio, getBiosBySeason, updateBioById, deleteBioById } = require("../BioService");
+const { insertBio, getAllBios, updateBioById, deleteBioById } = require("../BioService");
 
 describe("BioService.insertBio", () => {
   it("insertBio: creates a bio and returns its plain document data", async () => {
@@ -22,8 +22,8 @@ describe("BioService.insertBio", () => {
   });
 });
 
-describe("BioService.getBiosBySeason", () => {
-  it("getBiosBySeason: returns only bios matching the given season when provided", async () => {
+describe("BioService.getAllBios", () => {
+  it("getAllBios: returns only bios matching the given season when provided", async () => {
     const allBios = [
       { name: "A", season: "1" },
       { name: "B", season: "2" },
@@ -31,13 +31,13 @@ describe("BioService.getBiosBySeason", () => {
     ];
     Bio.find = jest.fn().mockResolvedValue(allBios);
 
-    const result = await getBiosBySeason("2");
+    const result = await getAllBios("2");
 
     expect(Bio.find).toHaveBeenCalledWith();
     expect(result).toEqual([allBios[1], allBios[2]]);
   });
 
-  it("getBiosBySeason: groups all bios by season when no season is provided", async () => {
+  it("getAllBios: groups all bios by season when no season is provided", async () => {
     const allBios = [
       { name: "A", season: "0" },
       { name: "B", season: "1" },
@@ -45,7 +45,7 @@ describe("BioService.getBiosBySeason", () => {
     ];
     Bio.find = jest.fn().mockResolvedValue(allBios);
 
-    const result = await getBiosBySeason(undefined);
+    const result = await getAllBios(undefined);
 
     expect(result).toEqual({
       0: [allBios[0]],
@@ -53,10 +53,10 @@ describe("BioService.getBiosBySeason", () => {
     });
   });
 
-  it("getBiosBySeason: propagates errors from Bio.find", async () => {
+  it("getAllBios: propagates errors from Bio.find", async () => {
     Bio.find = jest.fn().mockRejectedValue(new Error("db down"));
 
-    await expect(getBiosBySeason("1")).rejects.toThrow("db down");
+    await expect(getAllBios("1")).rejects.toThrow("db down");
   });
 });
 

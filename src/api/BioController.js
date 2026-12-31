@@ -1,9 +1,9 @@
 const {
   insertBio,
-  getBiosBySeason,
+  getAllBios,
   updateBioById,
   deleteBioById,
-  showAllBios,
+  // showAllBios,
 } = require("../services/BioService");
 
 const createBio = async (req, res) => {
@@ -19,10 +19,11 @@ const createBio = async (req, res) => {
   }
 };
 
-const getAllBios = async (req, res) => {
+const readAllBios = async (req, res) => {
   try {
     const season = req.body.season;
-    const bios = await getBiosBySeason(season);
+    const bios = await getAllBios(season);
+    console.log({ bios });
     return bios;
   } catch (error) {
     console.error("Error getting all bios:", error);
@@ -48,7 +49,7 @@ const deleteBio = async (req, res) => {
 
 module.exports = {
   createBio,
-  getAllBios,
+  readAllBios,
   updateBio,
   deleteBio,
 };

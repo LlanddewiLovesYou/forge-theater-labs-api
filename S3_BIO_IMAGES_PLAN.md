@@ -225,7 +225,7 @@ const insertBio = async (userData, imageFile) => {
   return newBio._doc;
 };
 
-// ...existing getBiosBySeason unchanged...
+// ...existing getAllBios unchanged...
 
 const updateBioById = async (bioId, updates, imageFile) => {
   const finalUpdates = { ...updates };
@@ -271,7 +271,7 @@ const deleteBioById = async (bioId) => {
   return deletedBio;
 };
 
-module.exports = { insertBio, getBiosBySeason, updateBioById, deleteBioById };
+module.exports = { insertBio, getAllBios, updateBioById, deleteBioById };
 ```
 
 </details>
