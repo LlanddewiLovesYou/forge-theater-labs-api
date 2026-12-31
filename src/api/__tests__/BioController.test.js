@@ -1,6 +1,7 @@
+jest.mock("../../util/s3", () => ({}));
 jest.mock("../../services/BioService");
 
-const { createBio, getAllBios, updateBio, deleteBio } = require("../BioController");
+const { createBio, readAllBios, updateBio, deleteBio } = require("../BioController");
 const {
   insertBio,
   getAllBios,
@@ -26,16 +27,17 @@ describe("BioController.createBio", () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it("createBio: inserts the bio from req.body and returns it", async () => {
+  it("createBio: inserts the bio from req.body and req.file and returns it", async () => {
     const userData = { name: "Angie Nixon", copy: "lorem ipsum", season: "2" };
-    const req = { body: userData };
+    const imageFile = { buffer: Buffer.from("img"), mimetype: "image/png" };
+    const req = { body: userData, file: imageFile };
     const res = mockRes();
     const newBio = { _id: "bio-id-123", ...userData };
     insertBio.mockResolvedValue(newBio);
 
     const result = await createBio(req, res);
 
-    expect(insertBio).toHaveBeenCalledWith(userData);
+    expect(insertBio).toHaveBeenCalledWith(userData, imageFile);
     expect(result).toEqual(newBio);
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
@@ -54,7 +56,7 @@ describe("BioController.createBio", () => {
   });
 });
 
-describe("BioController.getAllBios", () => {
+describe("BioController.readAllBios", () => {
   let consoleErrorSpy;
 
   beforeEach(() => {
@@ -65,40 +67,41 @@ describe("BioController.getAllBios", () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it("getAllBios: fetches bios filtered by req.body.season and returns them", async () => {
+  it("readAllBios: fetches bios filtered by req.body.season and returns them", async () => {
     const req = { body: { season: "2" } };
     const res = mockRes();
     const bios = [{ name: "Angie Nixon", season: "2" }];
     getAllBios.mockResolvedValue(bios);
 
-    const result = await getAllBios(req, res);
+    const result = await readAllBios(req, res);
 
     expect(getAllBios).toHaveBeenCalledWith("2");
     expect(result).toEqual(bios);
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 
-  it("getAllBios: logs and rethrows a wrapped error when getAllBios throws", async () => {
+  it("readAllBios: logs and rethrows a wrapped error when getAllBios throws", async () => {
     const req = { body: {} };
     const res = mockRes();
     getAllBios.mockRejectedValue(new Error("db down"));
 
-    await expect(getAllBios(req, res)).rejects.toThrow("Failed to get bios");
+    await expect(readAllBios(req, res)).rejects.toThrow("Failed to get bios");
     expect(consoleErrorSpy).toHaveBeenCalledWith("Error getting all bios:", expect.any(Error));
   });
 });
 
 describe("BioController.updateBio", () => {
-  it("updateBio: updates the bio identified by req.params.id using req.body and returns it", async () => {
+  it("updateBio: updates the bio identified by req.params.id using req.body and req.file and returns it", async () => {
     const updates = { name: "new guy", copy: "THIS IS SOME NEW COPY", season: "1" };
-    const req = { params: { id: "bio-id-123" }, body: updates };
+    const imageFile = { buffer: Buffer.from("img"), mimetype: "image/png" };
+    const req = { params: { id: "bio-id-123" }, body: updates, file: imageFile };
     const res = mockRes();
     const updatedBio = { _id: "bio-id-123", ...updates };
     updateBioById.mockResolvedValue(updatedBio);
 
     const result = await updateBio(req, res);
 
-    expect(updateBioById).toHaveBeenCalledWith("bio-id-123", updates);
+    expect(updateBioById).toHaveBeenCalledWith("bio-id-123", updates, imageFile);
     expect(result).toEqual(updatedBio);
   });
 

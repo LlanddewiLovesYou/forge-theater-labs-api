@@ -1,3 +1,4 @@
+jest.mock("../../util/s3", () => ({}));
 jest.mock("../../api/BioController");
 
 const express = require("express");
@@ -6,7 +7,7 @@ const request = require("supertest");
 const JWT = require("jsonwebtoken");
 
 const BioRouter = require("../BioRouter");
-const { createBio, getAllBios, updateBio, deleteBio } = require("../../api/BioController");
+const { createBio, readAllBios, updateBio, deleteBio } = require("../../api/BioController");
 
 const buildApp = () => {
   const app = express();
@@ -37,9 +38,9 @@ describe("BioRouter integration", () => {
   });
 
   describe("GET /bios", () => {
-    it("BioRouter GET /bios: returns 200 with the bios from getAllBios", async () => {
+    it("BioRouter GET /bios: returns 200 with the bios from readAllBios", async () => {
       const bios = [{ name: "Angie Nixon", season: "2" }];
-      getAllBios.mockResolvedValue(bios);
+      readAllBios.mockResolvedValue(bios);
 
       const response = await request(app).get("/bios");
 
@@ -48,8 +49,8 @@ describe("BioRouter integration", () => {
       expect(consoleErrorSpy).not.toHaveBeenCalled();
     });
 
-    it("BioRouter GET /bios: returns 500 and logs the error when getAllBios throws", async () => {
-      getAllBios.mockRejectedValue(new Error("Failed to get bios"));
+    it("BioRouter GET /bios: returns 500 and logs the error when readAllBios throws", async () => {
+      readAllBios.mockRejectedValue(new Error("Failed to get bios"));
 
       const response = await request(app).get("/bios");
 
@@ -70,19 +71,24 @@ describe("BioRouter integration", () => {
       expect(createBio).not.toHaveBeenCalled();
     });
 
-    it("BioRouter POST /bios: returns 400 when name or copy is missing from the body", async () => {
+    it("BioRouter POST /bios: returns 400 when a required field is missing from the body", async () => {
       const response = await request(app)
         .post("/bios")
         .set("Cookie", validAuthCookie())
-        .send({ copy: "lorem ipsum" });
+        .send({ copy: "lorem ipsum", season: "2", category: "cast" });
 
       expect(response.status).toBe(400);
-      expect(response.body).toEqual({ error: "Name and copy are required" });
+      expect(response.body).toEqual({ error: "Name, copy, season, and category are required" });
       expect(createBio).not.toHaveBeenCalled();
     });
 
     it("BioRouter POST /bios: creates the bio and returns 201 with the created document", async () => {
-      const payload = { name: "Angie Nixon", copy: "lorem ipsum", season: "2" };
+      const payload = {
+        name: "Angie Nixon",
+        copy: "lorem ipsum",
+        season: "2",
+        category: "cast",
+      };
       const createdBio = { _id: "bio-id-123", ...payload };
       createBio.mockResolvedValue(createdBio);
 

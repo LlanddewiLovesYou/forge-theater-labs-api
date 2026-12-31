@@ -1,17 +1,25 @@
 jest.mock("../../models/bio");
+jest.mock("../../util/s3", () => ({
+  uploadFileToS3: jest.fn(),
+  deleteFileFromS3: jest.fn(),
+  withSignedImageUrl: jest.fn(async (bioOrBios) => bioOrBios),
+}));
 
 const Bio = require("../../models/bio");
 const { insertBio, getAllBios, updateBioById, deleteBioById } = require("../BioService");
 
 describe("BioService.insertBio", () => {
-  it("insertBio: creates a bio and returns its plain document data", async () => {
+  it("insertBio: creates a bio with the placeholder image when no file is given and returns its plain document data", async () => {
     const userData = { name: "Angie Nixon", copy: "lorem ipsum", season: "2" };
     const createdDoc = { _doc: { _id: "abc123", ...userData } };
     Bio.create = jest.fn().mockResolvedValue(createdDoc);
 
     const result = await insertBio(userData);
 
-    expect(Bio.create).toHaveBeenCalledWith(userData);
+    expect(Bio.create).toHaveBeenCalledWith({
+      ...userData,
+      imageUrl: expect.stringContaining("/bio-headshots/"),
+    });
     expect(result).toEqual(createdDoc._doc);
   });
 
@@ -37,7 +45,7 @@ describe("BioService.getAllBios", () => {
     expect(result).toEqual([allBios[1], allBios[2]]);
   });
 
-  it("getAllBios: groups all bios by season when no season is provided", async () => {
+  it("getAllBios: returns all bios as a flat list when no season is provided", async () => {
     const allBios = [
       { name: "A", season: "0" },
       { name: "B", season: "1" },
@@ -47,10 +55,7 @@ describe("BioService.getAllBios", () => {
 
     const result = await getAllBios(undefined);
 
-    expect(result).toEqual({
-      0: [allBios[0]],
-      1: [allBios[1], allBios[2]],
-    });
+    expect(result).toEqual(allBios);
   });
 
   it("getAllBios: propagates errors from Bio.find", async () => {
@@ -90,7 +95,7 @@ describe("BioService.deleteBioById", () => {
 
     const result = await deleteBioById("bio-id-123");
 
-    expect(Bio.findOneAndDelete).toHaveBeenCalledWith({ _id: "bio-id-123" }, { new: true });
+    expect(Bio.findOneAndDelete).toHaveBeenCalledWith({ _id: "bio-id-123" });
     expect(result).toEqual(deletedBio);
   });
 

@@ -1,9 +1,11 @@
 jest.mock("../../util/auth");
 jest.mock("../../services/UserService");
+jest.mock("../../services/WhiteListServices");
 
 const { loginWithGoogle } = require("../OAuthController");
 const { getGooglePayload, signLocalJWT } = require("../../util/auth");
 const { createNewUser } = require("../../services/UserService");
+const { getAllEntries } = require("../../services/WhiteListServices");
 
 const mockRes = () => {
   const res = {};
@@ -14,6 +16,10 @@ const mockRes = () => {
 };
 
 describe("OAuthController.loginWithGoogle", () => {
+  beforeEach(() => {
+    getAllEntries.mockResolvedValue([{ name: "Test User", email: "user@example.com" }]);
+  });
+
   it("loginWithGoogle: returns 401 and does not create a user when email is not verified", async () => {
     getGooglePayload.mockResolvedValue({
       sub: "google-sub-123",
