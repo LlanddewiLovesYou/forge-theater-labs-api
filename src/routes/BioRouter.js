@@ -22,6 +22,9 @@ BioRouter.post("/", requireAuthMiddleware, uploadSingleFile, async (req, res) =>
     });
   }
   const bio = await createBio(req, res);
+  if (res.headersSent) {
+    return;
+  }
 
   res.status(201).json({ ...bio });
 });

@@ -101,6 +101,23 @@ describe("BioRouter integration", () => {
       expect(response.status).toBe(201);
       expect(response.body).toEqual(createdBio);
     });
+
+    it("BioRouter POST /bios: does not send a second response when createBio has already sent a 500", async () => {
+      let jsonSpy;
+      createBio.mockImplementation(async (req, res) => {
+        res.status(500).json({ error: "Internal server error: db down" });
+        jsonSpy = jest.spyOn(res, "json").mockReturnValue(res);
+      });
+
+      const response = await request(app)
+        .post("/bios")
+        .set("Cookie", validAuthCookie())
+        .send({ name: "Angie Nixon", copy: "lorem ipsum", season: "2", category: "cast" });
+
+      expect(response.status).toBe(500);
+      expect(response.body).toEqual({ error: "Internal server error: db down" });
+      expect(jsonSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe("PATCH /bios/:id", () => {
