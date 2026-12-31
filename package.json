@@ -10,7 +10,8 @@
     "test": "jest",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "delete:bios": "docker compose exec api node scripts/reset-bios.js"
+    "delete:bios": "docker compose exec api node scripts/reset-bios.js",
+    "seed": "node scripts/seed-bios.mjs"
   },
   "author": "Ian Del Duca",
   "license": "ISC",
