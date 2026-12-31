@@ -1,4 +1,4 @@
-const { getAllUsers, deleteUserByUsername, createNewUser } = require("../services/UserService");
+const { getAllUsers, deleteUserBySub, createNewUser } = require("../services/UserService");
 const JWT = require("jsonwebtoken");
 require("dotenv").config();
 
@@ -54,8 +54,12 @@ const getSpecificUser = async (req, res, next) => {
 
 const destroyUser = async (req, res, next) => {
   try {
-    const userName = req.params.username;
-    const user = await deleteUserByUsername(userName);
+    const user = await deleteUserBySub(req.params.sub);
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
     res.send(user);
   } catch (e) {
     console.error("Error deleting user:", e);

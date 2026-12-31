@@ -12,6 +12,6 @@ const UserRouter = express.Router();
 UserRouter.post("/", requireAuthMiddleware, createUser);
 UserRouter.get("/", requireAuthMiddleware, getUsers);
 UserRouter.get("/:sub", requireAuthMiddleware, getSpecificUser);
-UserRouter.delete("/:username", requireAuthMiddleware, destroyUser);
+UserRouter.delete("/:sub", requireAuthMiddleware, destroyUser);
 
 module.exports = UserRouter;

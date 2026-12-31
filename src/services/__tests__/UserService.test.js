@@ -7,7 +7,7 @@ const {
   createNewUser,
   getAllUsers,
   getUserByUsername,
-  deleteUserByUsername,
+  deleteUserBySub,
 } = require("../UserService");
 
 describe("UserService.getAccessToken", () => {
@@ -68,17 +68,14 @@ describe("UserService.getUserByUsername", () => {
   });
 });
 
-describe("UserService.deleteUserByUsername", () => {
-  it("deleteUserByUsername: deletes the matching user and returns the first result", async () => {
-    const deleteMany = jest.fn().mockResolvedValue({ deletedCount: 1 });
-    const foundUsers = [{ _id: "google-sub-123" }];
-    foundUsers.deleteMany = deleteMany;
-    User.find = jest.fn().mockReturnValue(foundUsers);
+describe("UserService.deleteUserBySub", () => {
+  it("deleteUserBySub: deletes the user with the given sub and returns it", async () => {
+    const deletedUser = { sub: "google-sub-123" };
+    User.findOneAndDelete = jest.fn().mockResolvedValue(deletedUser);
 
-    const result = await deleteUserByUsername("google-sub-123");
+    const result = await deleteUserBySub("google-sub-123");
 
-    expect(User.find).toHaveBeenCalledWith({ _id: "google-sub-123" });
-    expect(deleteMany).toHaveBeenCalledWith({ _id: "google-sub-123" });
-    expect(result).toEqual(foundUsers[0]);
+    expect(User.findOneAndDelete).toHaveBeenCalledWith({ sub: "google-sub-123" });
+    expect(result).toEqual(deletedUser);
   });
 });

@@ -9,7 +9,7 @@ const {
   destroyUser,
   getLoggedInUser,
 } = require("../UserController");
-const { createNewUser, getAllUsers, deleteUserByUsername } = require("../../services/UserService");
+const { createNewUser, getAllUsers, deleteUserBySub } = require("../../services/UserService");
 const { getUserByGoogleUserId } = require("../../services/OAuthService");
 
 const mockRes = () => {
@@ -155,22 +155,34 @@ describe("UserController.destroyUser", () => {
     consoleErrorSpy.mockRestore();
   });
 
-  it("destroyUser: deletes the user identified by req.params.username and sends it back", async () => {
+  it("destroyUser: deletes the user identified by req.params.sub and sends it back", async () => {
     const deletedUser = { sub: "google-sub-123" };
-    deleteUserByUsername.mockResolvedValue(deletedUser);
-    const req = { params: { username: "google-sub-123" } };
+    deleteUserBySub.mockResolvedValue(deletedUser);
+    const req = { params: { sub: "google-sub-123" } };
     const res = mockRes();
 
     await destroyUser(req, res);
 
-    expect(deleteUserByUsername).toHaveBeenCalledWith("google-sub-123");
+    expect(deleteUserBySub).toHaveBeenCalledWith("google-sub-123");
     expect(res.send).toHaveBeenCalledWith(deletedUser);
     expect(consoleErrorSpy).not.toHaveBeenCalled();
   });
 
+  it("destroyUser: returns 404 when no user matches", async () => {
+    deleteUserBySub.mockResolvedValue(null);
+    const req = { params: { sub: "unknown-sub" } };
+    const res = mockRes();
+
+    await destroyUser(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(res.json).toHaveBeenCalledWith({ error: "User not found" });
+    expect(res.send).not.toHaveBeenCalled();
+  });
+
   it("destroyUser: returns 500 and logs the error when deletion throws", async () => {
-    deleteUserByUsername.mockRejectedValue(new Error("db down"));
-    const req = { params: { username: "google-sub-123" } };
+    deleteUserBySub.mockRejectedValue(new Error("db down"));
+    const req = { params: { sub: "google-sub-123" } };
     const res = mockRes();
 
     await destroyUser(req, res);

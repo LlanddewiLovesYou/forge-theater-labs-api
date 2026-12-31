@@ -27,10 +27,8 @@ const getUserByUsername = async (userName) => {
   return users;
 };
 
-const deleteUserByUsername = async (userName) => {
-  const user = User.find({ _id: userName });
-  await user.deleteMany({ _id: userName });
-  return user[0];
+const deleteUserBySub = async (sub) => {
+  return await User.findOneAndDelete({ sub });
 };
 
 module.exports = {
@@ -38,5 +36,5 @@ module.exports = {
   getAccessToken,
   getAllUsers,
   getUserByUsername,
-  deleteUserByUsername,
+  deleteUserBySub,
 };
