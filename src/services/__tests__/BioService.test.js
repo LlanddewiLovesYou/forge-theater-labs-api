@@ -6,7 +6,14 @@ jest.mock("../../util/s3", () => ({
 }));
 
 const Bio = require("../../models/bio");
-const { insertBio, getAllBios, updateBioById, deleteBioById } = require("../BioService");
+const { uploadFileToS3, deleteFileFromS3 } = require("../../util/s3");
+const {
+  insertBio,
+  getAllBios,
+  updateBioById,
+  deleteBioById,
+  showAllBios,
+} = require("../BioService");
 
 describe("BioService.insertBio", () => {
   it("insertBio: creates a bio with the placeholder image when no file is given and returns its plain document data", async () => {
@@ -103,5 +110,82 @@ describe("BioService.deleteBioById", () => {
     Bio.findOneAndDelete = jest.fn().mockRejectedValue(new Error("db down"));
 
     await expect(deleteBioById("bio-id-123")).rejects.toThrow("db down");
+  });
+});
+
+describe("BioService image handling", () => {
+  const imageFile = { buffer: Buffer.from("img"), mimetype: "image/png" };
+  const upload = { imageUrl: "https://bucket/new.png", imageKey: "bio-headshots/new.png" };
+  let consoleErrorSpy;
+
+  beforeEach(() => {
+    consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    uploadFileToS3.mockResolvedValue(upload);
+    deleteFileFromS3.mockResolvedValue(undefined);
+    Bio.findById = jest.fn().mockResolvedValue({ imageKey: "bio-headshots/old.png" });
+    Bio.findOneAndUpdate = jest.fn().mockResolvedValue({ _id: "bio-id-123", ...upload });
+    Bio.findOneAndDelete = jest.fn().mockResolvedValue({ _id: "bio-id-123" });
+  });
+
+  afterEach(() => {
+    consoleErrorSpy.mockRestore();
+  });
+
+  it("insertBio: uploads the file and stores its location", async () => {
+    Bio.create = jest.fn().mockResolvedValue({ _doc: { name: "Jane", ...upload } });
+
+    const result = await insertBio({ name: "Jane" }, imageFile);
+
+    expect(uploadFileToS3).toHaveBeenCalledWith(imageFile.buffer, "image/png", "/bio-headshots");
+    expect(Bio.create).toHaveBeenCalledWith({ name: "Jane", ...upload });
+    expect(result).toEqual({ name: "Jane", ...upload });
+  });
+
+  it("updateBioById: stores the new image and deletes the old one", async () => {
+    await updateBioById("bio-id-123", { name: "Jane" }, imageFile);
+
+    expect(Bio.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: "bio-id-123" },
+      { $set: { name: "Jane", ...upload } },
+      { new: true },
+    );
+    expect(deleteFileFromS3).toHaveBeenCalledWith("bio-headshots/old.png");
+  });
+
+  it("updateBioById: does not delete anything when the bio had no stored image", async () => {
+    Bio.findById.mockResolvedValue({});
+
+    await updateBioById("bio-id-123", {}, imageFile);
+
+    expect(deleteFileFromS3).not.toHaveBeenCalled();
+  });
+
+  it("updateBioById: still updates the bio when deleting the old image fails", async () => {
+    deleteFileFromS3.mockRejectedValue(new Error("s3 down"));
+
+    await expect(updateBioById("bio-id-123", {}, imageFile)).resolves.toMatchObject(upload);
+    expect(consoleErrorSpy).toHaveBeenCalled();
+  });
+
+  it("deleteBioById: deletes the stored image along with the bio", async () => {
+    await deleteBioById("bio-id-123");
+
+    expect(deleteFileFromS3).toHaveBeenCalledWith("bio-headshots/old.png");
+    expect(Bio.findOneAndDelete).toHaveBeenCalledWith({ _id: "bio-id-123" });
+  });
+
+  it("deleteBioById: still deletes the bio when deleting the image fails", async () => {
+    deleteFileFromS3.mockRejectedValue(new Error("s3 down"));
+
+    await expect(deleteBioById("bio-id-123")).resolves.toEqual({ _id: "bio-id-123" });
+    expect(consoleErrorSpy).toHaveBeenCalled();
+  });
+});
+
+describe("BioService.showAllBios", () => {
+  it("showAllBios: returns every bio", async () => {
+    Bio.find = jest.fn().mockResolvedValue([{ name: "A" }]);
+
+    await expect(showAllBios()).resolves.toEqual([{ name: "A" }]);
   });
 });

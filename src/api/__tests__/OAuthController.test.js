@@ -79,6 +79,26 @@ describe("OAuthController.loginWithGoogle", () => {
     });
   });
 
+  it("loginWithGoogle: returns 401 and does not create a user when the email is not whitelisted", async () => {
+    getGooglePayload.mockResolvedValue({
+      sub: "google-sub-456",
+      email: "stranger@example.com",
+      name: "Stranger",
+      picture: "http://example.com/pic.png",
+      email_verified: true,
+    });
+
+    const req = { body: { credential: "fake-credential" } };
+    const res = mockRes();
+
+    await loginWithGoogle(req, res);
+
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith({ error: "User is not Whitelisted!" });
+    expect(createNewUser).not.toHaveBeenCalled();
+    expect(signLocalJWT).not.toHaveBeenCalled();
+  });
+
   it("loginWithGoogle: propagates errors from getGooglePayload to the caller", async () => {
     getGooglePayload.mockRejectedValue(new Error("invalid id token"));
 
