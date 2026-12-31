@@ -13,6 +13,7 @@ const HealthRouter = require("./src/routes/HealthRouter");
 const BioRouter = require("./src/routes/BioRouter");
 const WhiteListRouter = require("./src/routes/WhiteListRouter");
 const PodcastRouter = require("./src/routes/PodcastRouter");
+const BackgroundPhotoRouter = require("./src/routes/BackgroundPhotoRouter");
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -47,6 +48,7 @@ app.use("/auth", OAuthRouter);
 app.use("/bios", BioRouter);
 app.use("/whitelist", WhiteListRouter);
 app.use("/podcasts", PodcastRouter);
+app.use("/background-photo", BackgroundPhotoRouter);
 
 connectDb().then(() => {
   app.listen(port, "0.0.0.0", () =>
